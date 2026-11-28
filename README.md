@@ -149,9 +149,11 @@ Credentials live in `~/.pypirc` (`__token__` + a `pypi-…` API token from the
 respective site). PyPI never accepts the same version twice — any fix means a
 version bump.
 
-Optional, if the source later lives on GitHub: configure **Trusted Publishing**
-on PyPI (owner/repository, workflow `release.yml`, environment `pypi`) and the
-bundled workflow publishes on every `v*` tag with no API token at all.
+Optional, now that the source lives at `immutabilityjuniper/upcheck`:
+configure **Trusted Publishing** on PyPI (Account → Publishing → add a pending
+publisher: owner `immutabilityjuniper`, repository `upcheck`, workflow
+`release.yml`, environment `pypi`) and the bundled workflow publishes on every
+`v*` tag with no API token at all.
 
 ## License
 
