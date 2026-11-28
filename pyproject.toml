@@ -1,0 +1,118 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "upcheck"
+version = "0.1.0"
+description = "Check whether your dependencies install on a target Python version, ABI and platform."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "pydev88", email = "pydev88@proton.me" }]
+keywords = [
+  "packaging",
+  "wheels",
+  "upgrade",
+  "python-version",
+  "free-threading",
+  "arm64",
+  "ci",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Build Tools",
+  "Typing :: Typed",
+]
+dependencies = ["packaging>=24.2"]
+
+[project.scripts]
+upcheck = "upcheck.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/immutabilityjuniper/upcheck"
+Repository = "https://github.com/immutabilityjuniper/upcheck"
+Issues = "https://github.com/immutabilityjuniper/upcheck/issues"
+Changelog = "https://github.com/immutabilityjuniper/upcheck/blob/main/CHANGELOG.md"
+
+# PEP 735 dependency groups: dev-only tooling, installed by `uv sync`
+# (default) or `pip install --group dev`.
+[dependency-groups]
+dev = [
+  "build>=1.2.2",
+  "mypy>=1.14",
+  "pre-commit>=4.0",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  "twine>=6.1",
+]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.27"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/upcheck"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/upcheck",
+  "tests",
+  "README.md",
+  "CHANGELOG.md",
+  "LICENSE",
+  "pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["build", "dist", "site", "docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "S", "PT", "C4"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["upcheck"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src"]
+pretty = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["src", "tests"]
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  "--doctest-modules",
+  "--cov=upcheck",
+  "--cov-report=term-missing",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["upcheck"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]
