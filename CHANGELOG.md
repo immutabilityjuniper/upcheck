@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-28
+
+### Fixed
+
+- Project URLs now point at the published repository
+  (`github.com/immutabilityjuniper/upcheck`) instead of placeholder links.
+
 ## [0.1.0] - 2026-11-26
 
 ### Added
