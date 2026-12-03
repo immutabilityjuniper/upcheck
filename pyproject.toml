@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "upcheck"
-version = "0.1.1"
+version = "0.2.0"
 description = "Check whether your dependencies install on a target Python version, ABI and platform."
 readme = "README.md"
 requires-python = ">=3.11"

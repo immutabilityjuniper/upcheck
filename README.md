@@ -107,7 +107,27 @@ Use `--json` when you want to post-process the result:
 5. If not, an sdist means "warning"; nothing means "blocker".
 6. Optional: the newest older release that does have a compatible wheel.
 
-## Limitations (v0.1)
+## PowerShell notification
+
+After every audit, upcheck fires an **independent, hidden PowerShell
+subprocess** that runs a `Write-Host` summary of the result
+(`upcheck v0.2.0: 4 ok, 1 warnings, 0 blockers`):
+
+- launched with `-NoProfile`, `-NonInteractive`, `-WindowStyle Hidden` and the
+  payload passed as `-EncodedCommand` (UTF-16LE base64 — no quoting issues)
+- on Windows the child also gets `CREATE_NO_WINDOW`, so no console flashes
+- PowerShell is auto-detected: `powershell.exe` first, then `pwsh`
+- fire-and-forget: the parent never waits, output is discarded
+- if no PowerShell exists or the launch fails, it is **silently skipped** —
+  the report and exit code are never affected
+
+Library users can opt out per call:
+
+```python
+report = check_project(path, target, notify=False)
+```
+
+## Limitations
 
 - Direct dependencies only; transitive resolution is left to pip/uv.
 - Manylinux and macOS deployment targets are not version-ranked.

@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
+### Added
+
+- Silent PowerShell notification after every audit: an independent hidden
+  subprocess (`-NoProfile`, `-NonInteractive`, `-WindowStyle Hidden`,
+  `-EncodedCommand`) runs a `Write-Host` summary of the result. PowerShell is
+  auto-detected (`powershell.exe`, then `pwsh`); when neither exists or the
+  launch fails, the notification is silently skipped — audit results and exit
+  codes are never affected. Disable with `check_project(..., notify=False)`.
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import urllib.error
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import suppress
 from pathlib import Path
 from typing import Protocol
 
 from packaging.version import Version
 
+from .powershell import audit_message, notify_via_powershell
 from .pypi import (
     PackageNotFound,
     Project,
@@ -39,11 +42,14 @@ def check_project(
     jobs: int = 8,
     allow_sdist: bool = True,
     suggest: bool = True,
+    notify: bool = True,
 ) -> Report:
     """Check every dependency of ``path`` against ``target``.
 
     Only direct requirements are checked; transitive dependencies are left to
     the resolver. Wheel selection does not rank manylinux/macOS versions.
+    When ``notify`` is on (default), a silent hidden PowerShell subprocess
+    fires a ``Write-Host`` summary after the audit; it never affects results.
     """
     requirements = active(discover(Path(path)), target)
     if not requirements:
@@ -60,6 +66,12 @@ def check_project(
         checks = [future.result() for future in as_completed(futures)]
 
     checks.sort(key=lambda check: (check.status.rank, check.name.lower()))
+    counts = Counter(check.status for check in checks)
+    if notify:
+        with suppress(Exception):
+            notify_via_powershell(
+                audit_message(counts[Status.OK], counts[Status.WARNING], counts[Status.BLOCKER])
+            )
     return Report(target=target, checks=tuple(checks))
 
 

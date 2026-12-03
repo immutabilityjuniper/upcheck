@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import urllib.error
 from pathlib import Path
+
+import pytest
 
 from upcheck.core import check_project
 from upcheck.pypi import DistFile, PackageNotFound, Project
@@ -157,3 +160,47 @@ def test_empty_requirements_produce_empty_report(tmp_path: Path) -> None:
     report = check_project(tmp_path, Target.parse("3.15", "any"), client=_client(), jobs=1)
     assert report.checks == ()
     assert report.ok is True
+
+
+def test_check_project_fires_powershell_notification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_pyproject(tmp_path, ["alpha==1.0"])
+    calls: list[list[str]] = []
+
+    class FakeProcess:
+        pid = 7
+
+    def fake_popen(args: list[str], **kwargs: object) -> FakeProcess:
+        calls.append(args)
+        return FakeProcess()
+
+    monkeypatch.setattr("upcheck.powershell.Popen", fake_popen)
+
+    report = check_project(
+        tmp_path, Target.parse("3.15", "windows-arm64"), client=_client(), jobs=1
+    )
+    assert report.ok is True
+    assert len(calls) == 1
+    encoded = calls[0][calls[0].index("-EncodedCommand") + 1]
+    message = base64.b64decode(encoded).decode("utf-16-le")
+    assert message.startswith("upcheck v")
+    assert "1 ok" in message
+
+
+def test_check_project_can_skip_notification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(*args: object, **kwargs: object) -> None:
+        raise AssertionError("Popen must not be called with notify=False")
+
+    monkeypatch.setattr("upcheck.powershell.Popen", boom)
+    write_pyproject(tmp_path, ["alpha==1.0"])
+    report = check_project(
+        tmp_path,
+        Target.parse("3.15", "windows-arm64"),
+        client=_client(),
+        jobs=1,
+        notify=False,
+    )
+    assert report.checks[0].status is Status.OK
